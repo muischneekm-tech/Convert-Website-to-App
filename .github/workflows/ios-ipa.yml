@@ -40,14 +40,36 @@ jobs:
           set -o pipefail
           xcodebuild \
             -project ios/App/App.xcodeproj \
-            -target App \
+            -scheme App \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build
+            build 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: Publish build log on failure
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/build-logs"
+          mkdir -p "$WORK"
+          if [ -f "$RUNNER_TEMP/xcodebuild.log" ]; then
+            cp "$RUNNER_TEMP/xcodebuild.log" "$WORK/xcodebuild.log"
+          else
+            echo "No xcodebuild log was created." > "$WORK/xcodebuild.log"
+          fi
+          cd "$WORK"
+          git init -b build-logs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add xcodebuild.log
+          git commit -m "Publish failed build log"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin build-logs
 
       - name: Package unsigned IPA
         run: |

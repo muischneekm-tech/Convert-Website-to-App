@@ -4,6 +4,34 @@
 
 > Convert your mobile-friendly website into native iOS and Android apps using this free Ionic template.
 
+## 🔁 Freebuff workflow: website → freebuff.app → IPA
+
+Use this workflow every time you make a new website with Freebuff. You need three things: the website, the app name, and the logo.
+
+1. **Host the website on freebuff.app.** Ask Freebuff: "Host my website on freebuff.app." Freebuff publishes the site and gives you a public `*.freebuff.app` link. Use that link in the app.
+2. **Point the app at the published website.** Put the `*.freebuff.app` link in `src/app/home/home.page.html`:
+   ```html
+   <iframe src="https://YOUR-SITE.freebuff.app/" frameborder="0"></iframe>
+   ```
+3. **Set the app name and bundle ID.**
+   - `capacitor.config.ts`: change `appName` to the app name. Change `appId` to a unique ID, for example `com.yourname.yourapp`.
+   - `ios/App/App/Info.plist`: change `CFBundleDisplayName` to the app name.
+   - `ios/App/App.xcodeproj/project.pbxproj`: change `INFOPLIST_KEY_CFBundleDisplayName` and `PRODUCT_BUNDLE_IDENTIFIER` in both Debug and Release.
+4. **Set the logo and splash screen.** Put your logo in `assets/icon-only.png` (1024 × 1024 PNG). Optional: also update `assets/splash.png`, `assets/splash-dark.png`, `assets/icon-foreground.png`, and `assets/icon-background.png`. Then run:
+   ```bash
+   npx capacitor-assets generate --ios
+   ```
+   This writes the icon and splash images into `ios/App/App/Assets.xcassets`.
+5. **Build the IPA.** Commit and push the changes to any branch. The workflow [.github/workflows/ios-ipa.yml](.github/workflows/ios-ipa.yml) builds the app on a macOS runner and publishes `<AppName>-unsigned.ipa` to the `ipa-artifacts` branch. Download it from the Actions run, or from:
+   ```text
+   https://raw.githubusercontent.com/<owner>/<repo>/ipa-artifacts/<AppName>-unsigned.ipa
+   ```
+6. **Install the IPA.** The IPA is unsigned. Sign it with Sideloadly or AltStore on a Mac or PC first. Then install it on the iPhone.
+
+### Prompt to give Freebuff for a new website
+
+> Make my website into an iPhone app. Host the website on freebuff.app. Use app name **[APP NAME]** and this logo: **[LOGO OR LINK]**. Set the right app name and logo, then build the unsigned IPA and give me the IPA file and the freebuff.app link.
+
 ## 🚀 Features
 
 - ✅ Convert any mobile-responsive website into an app

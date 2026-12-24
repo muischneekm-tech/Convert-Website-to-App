@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.botgroupllc.convertwebsitetoapp',
-  appName: 'The Lion',
+  appId: 'app.freebuff.perchancegenerator',
+  appName: 'Perchance Generator',
   webDir: 'www'
 };
 

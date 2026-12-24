@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "com.botgroupllc.convertwebsitetoapp"
+    namespace = "app.freebuff.perchancegenerator"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.botgroupllc.convertwebsitetoapp"
+        applicationId "app.freebuff.perchancegenerator"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1000

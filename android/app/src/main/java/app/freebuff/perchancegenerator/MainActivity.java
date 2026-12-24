@@ -1,4 +1,4 @@
-package com.botgroupllc.convertwebsitetoapp;
+package app.freebuff.perchancegenerator;
 
 import com.getcapacitor.BridgeActivity;
 

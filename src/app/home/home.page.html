@@ -142,6 +142,20 @@
       } @else if (notice()) {
         <p class="message notice" aria-live="polite">{{ notice() }}</p>
       }
+
+      <a
+        class="perchance-btn"
+        [href]="perchanceUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        (click)="openPerchance()"
+      >
+        <span class="perchance-logo" aria-hidden="true">P</span>
+        <span>
+          <strong>Open Perchance AI Image Generator</strong>
+          <small>Perchance runs this generator only on perchance.org</small>
+        </span>
+      </a>
     </aside>
 
     <section class="stage" aria-live="polite">

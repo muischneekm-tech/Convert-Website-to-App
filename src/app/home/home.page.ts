@@ -92,6 +92,9 @@ export const IDEAS: readonly string[] = [
   'A bowl of ramen with steam rising, studio product photo, dark background',
 ];
 
+/** Perchance's own AI image generator. It only runs on perchance.org. */
+export const PERCHANCE_IMAGE_URL = 'https://perchance.org/ai-text-to-image-generator';
+
 export const ADULT_PROMPT_PATTERN =
   /\b(nude|naked|nsfw|sex|sexy|sexual|porn|erotic|hentai|nudity|topless|lingerie|bra|panties|underwear|explicit|fetish|milf|boobs|breasts|seductive|boudoir|bikini)\b/i;
 
@@ -133,6 +136,7 @@ export class HomePage implements OnDestroy {
   readonly ratios = RATIOS;
   readonly styles = STYLES;
   readonly ideas = IDEAS;
+  readonly perchanceUrl = PERCHANCE_IMAGE_URL;
 
   readonly prompt = signal('');
   readonly styleId = signal('none');
@@ -276,6 +280,14 @@ export class HomePage implements OnDestroy {
 
   cancelAdult(): void {
     this.showAgeGate.set(false);
+  }
+
+  openPerchance(): void {
+    const prompt = this.prompt().trim();
+    if (prompt) {
+      navigator.clipboard?.writeText(this.fullPrompt(prompt)).catch(() => undefined);
+      this.notice.set('Prompt copied. Paste it on Perchance.');
+    }
   }
 
   async generate(): Promise<void> {

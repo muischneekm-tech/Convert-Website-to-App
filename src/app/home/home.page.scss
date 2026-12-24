@@ -506,6 +506,50 @@ textarea {
   }
 }
 
+.perchance-btn {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 13px;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  color: #dfe4f6;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.04);
+  transition: border-color 0.16s, background 0.16s;
+
+  &:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  strong {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  small {
+    display: block;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+}
+
+.perchance-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+}
+
 .stage {
   min-width: 0;
 }

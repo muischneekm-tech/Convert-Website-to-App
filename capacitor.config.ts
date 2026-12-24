@@ -1,12 +1,12 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.muischneekm.aiimagegenerator',
-  appName: 'AI Image Generator',
+  appId: 'com.muischneekm.earthmodded',
+  appName: 'Earth Modded',
   webDir: 'www',
   server: {
-    url: 'https://perchance.org/ai-text-to-image-generator',
-    allowNavigation: ['perchance.org', '*.perchance.org']
+    url: 'https://www.spawn.co/@spawn/earth-modded',
+    allowNavigation: ['spawn.co', '*.spawn.co', 'bigspawn.net', '*.bigspawn.net']
   }
 };
 

@@ -1,0 +1,116 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches:
+      - "**"
+      - "!ipa-artifacts"
+      - "!build-logs"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ipa:
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Sync Capacitor iOS project
+        run: npx cap sync ios
+
+      - name: Build iOS app (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: Publish build log on failure
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/build-logs"
+          mkdir -p "$WORK"
+          if [ -f "$RUNNER_TEMP/xcodebuild.log" ]; then
+            cp "$RUNNER_TEMP/xcodebuild.log" "$WORK/xcodebuild.log"
+          else
+            echo "No xcodebuild log was created." > "$WORK/xcodebuild.log"
+          fi
+          cd "$WORK"
+          git init -b build-logs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add xcodebuild.log
+          git commit -m "Publish failed build log"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin build-logs
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/App.app"
+          test -d "$APP_PATH"
+          APP_NAME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP_PATH/Info.plist")
+          SAFE_NAME=$(printf '%s' "$APP_NAME" | tr -cd '[:alnum:]_-')
+          test -n "$SAFE_NAME"
+          IPA_NAME="${SAFE_NAME}-unsigned.ipa"
+          echo "IPA_NAME=$IPA_NAME" >> "$GITHUB_ENV"
+          echo "App name: $APP_NAME"
+          echo "IPA file: $IPA_NAME"
+          rm -rf Payload
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/App.app
+          zip -qry "$IPA_NAME" Payload
+          unzip -l "$IPA_NAME" | head -30
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: ${{ env.IPA_NAME }}
+          if-no-files-found: error
+
+      - name: Publish IPA to ipa-artifacts branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/ipa-artifacts"
+          mkdir -p "$WORK"
+          cp "$IPA_NAME" "$WORK/"
+          cd "$WORK"
+          git init -b ipa-artifacts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$IPA_NAME"
+          git commit -m "Build unsigned iOS IPA"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin ipa-artifacts

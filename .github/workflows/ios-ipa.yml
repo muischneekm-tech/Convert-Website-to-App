@@ -13,7 +13,11 @@ permissions:
 
 jobs:
   build-ipa:
-    runs-on: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-26-intel]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -90,7 +94,7 @@ jobs:
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ios-ipa
+          name: ios-ipa-${{ matrix.runner }}
           path: ${{ env.IPA_NAME }}
           if-no-files-found: error
 
@@ -109,4 +113,8 @@ jobs:
           git add "$IPA_NAME"
           git commit -m "Build unsigned iOS IPA"
           git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git push --force origin ipa-artifacts
+          for attempt in 1 2 3 4; do
+            git push --force origin ipa-artifacts && break
+            sleep 5
+            git fetch origin ipa-artifacts || true
+          done

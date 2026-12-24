@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732" viewBox="0 0 2732 2732">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="2732" y2="2732" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4f46e5"/>
+      <stop offset="1" stop-color="#9333ea"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="1366" cy="1200" r="1500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="0.6" stop-color="#ffffff" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="2732" height="2732" fill="url(#bg)"/>
+  <rect width="2732" height="2732" fill="url(#glow)"/>
+  <g fill="#ffffff" transform="translate(1366 1366) scale(1.18) translate(-465 -520)">
+    <path d="M455 225 Q493 495 730 555 Q493 615 455 885 Q417 615 180 555 Q417 495 455 225 Z"/>
+    <path d="M768 295 Q783 372 852 398 Q783 425 768 502 Q753 425 684 398 Q753 372 768 295 Z" opacity="0.92"/>
+    <path d="M785 610 Q796 660 842 676 Q796 692 785 742 Q774 692 728 676 Q774 660 785 610 Z" opacity="0.85"/>
+  </g>
+</svg>

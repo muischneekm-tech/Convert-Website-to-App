@@ -1,10 +1,10 @@
 {
-  "name": "Perchance Generator",
+  "name": "Perchance AI Image Studio",
   "short_name": "Perchance",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#eef1f6",
-  "theme_color": "#4f46e5",
+  "background_color": "#0a0b14",
+  "theme_color": "#0a0b14",
   "icons": [
     {
       "src": "assets/icons/icon-48.webp",

@@ -1,71 +1,256 @@
-<div class="shell">
+<div class="page">
   <header class="topbar">
-    <div class="brand">
-      <span class="mark" aria-hidden="true">P</span>
-      <div class="brand-text">
-        <strong>Perchance Generator</strong>
-        <span>{{ selected().name }}</span>
-      </div>
-    </div>
-
-    <nav class="tabs" aria-label="Choose a generator">
-      @for (generator of generators; track generator.id) {
-        <button
-          type="button"
-          class="tab"
-          [class.active]="generator.id === selected().id"
-          [attr.aria-pressed]="generator.id === selected().id"
-          (click)="select(generator)"
-        >
-          {{ generator.label }}
-        </button>
-      }
-    </nav>
-
-    <a
-      class="external"
-      [href]="perchanceUrl()"
-      target="_blank"
-      rel="noopener noreferrer"
-      title="Open this generator on perchance.org"
-    >
-      Open on Perchance
+    <a class="brand" href="/" aria-label="Perchance AI Image Studio">
+      <img class="brand-logo" src="assets/logo.svg" alt="" />
+      <span class="brand-text">
+        <strong>Perchance</strong>
+        <span>AI Image Studio</span>
+      </span>
     </a>
+
+    <div class="top-right">
+      <span class="engine-badge" [class.adult]="adult()">
+        <i class="dot" aria-hidden="true"></i>
+        {{ engineBadge() }}
+      </span>
+      <button
+        type="button"
+        class="adult-switch"
+        [class.on]="adult()"
+        role="switch"
+        [attr.aria-checked]="adult()"
+        (click)="toggleAdult()"
+      >
+        <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        <span class="switch-label">18+ Adult</span>
+      </button>
+    </div>
   </header>
 
-  <main class="frame-area">
-    @if (frameVisible()) {
-      <iframe
-        [title]="selected().name"
-        [src]="frameSrc()"
-        allow="clipboard-read; clipboard-write; microphone; camera; autoplay; fullscreen"
-        referrerpolicy="strict-origin-when-cross-origin"
-        (load)="onFrameLoad()"
-      ></iframe>
-    }
-
-    @if (!loaded() && !showError()) {
-      <div class="overlay loading" aria-live="polite">
-        <span class="spinner" aria-hidden="true"></span>
-        <p>Loading {{ selected().name }}…</p>
+  <main class="workspace">
+    <aside class="panel">
+      <div class="field">
+        <div class="field-head">
+          <label for="prompt">Prompt</label>
+          <button type="button" class="ghost-btn" (click)="surprise()">Surprise me</button>
+        </div>
+        <textarea
+          id="prompt"
+          rows="4"
+          maxlength="800"
+          [value]="prompt()"
+          (input)="onPrompt($event)"
+          placeholder="Describe the image you want to see…"
+        ></textarea>
       </div>
-    }
 
-    @if (showError()) {
-      <div class="overlay error" role="alert">
-        <h2>{{ online() ? 'The generator did not load' : 'You are offline' }}</h2>
-        <p>
-          {{
-            online()
-              ? 'Perchance did not answer. Check your connection and try again.'
-              : 'Connect to the internet, then try again.'
-          }}
-        </p>
-        <div class="actions">
-          <button type="button" class="retry" (click)="retry()">Try again</button>
-          <a [href]="perchanceUrl()" target="_blank" rel="noopener noreferrer">Open on Perchance</a>
+      <div class="field">
+        <span class="field-label">Style</span>
+        <div class="chips">
+          @for (s of styles; track s.id) {
+            <button type="button" class="chip" [class.active]="styleId() === s.id" (click)="styleId.set(s.id)">
+              {{ s.label }}
+            </button>
+          }
         </div>
       </div>
-    }
+
+      <div class="field">
+        <div class="field-head">
+          <span class="field-label">Size</span>
+          <span class="pixel-hint">{{ pixelHint() }}</span>
+        </div>
+        <div class="ratio-row">
+          @for (r of ratios; track r.id) {
+            <button
+              type="button"
+              class="ratio"
+              [class.active]="ratioId() === r.id"
+              [title]="r.label + ' · ' + r.hint"
+              (click)="ratioId.set(r.id)"
+            >
+              <span class="ratio-box" [style.aspect-ratio]="r.width + ' / ' + r.height"></span>
+              <span class="ratio-name">{{ r.label }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <button type="button" class="advanced-toggle" [attr.aria-expanded]="showAdvanced()" (click)="toggleAdvanced()">
+        <span>Advanced options</span>
+        <span class="advanced-icon">{{ showAdvanced() ? '−' : '+' }}</span>
+      </button>
+
+      @if (showAdvanced()) {
+        <div class="advanced">
+          <div class="field">
+            <label class="field-label" for="negative">Negative prompt (what to avoid)</label>
+            <input
+              id="negative"
+              type="text"
+              maxlength="400"
+              [value]="negative()"
+              (input)="onNegative($event)"
+              placeholder="blurry, text, watermark, extra fingers"
+            />
+          </div>
+
+          <div class="row">
+            <div class="field grow">
+              <label class="field-label" for="seed">Seed</label>
+              <input
+                id="seed"
+                type="text"
+                inputmode="numeric"
+                [value]="seedText()"
+                (input)="onSeed($event)"
+                placeholder="Random"
+              />
+            </div>
+            <div class="field">
+              <span class="field-label">Images</span>
+              <div class="stepper">
+                <button type="button" aria-label="Fewer images" (click)="setCount(-1)">−</button>
+                <span>{{ count() }}</span>
+                <button type="button" aria-label="More images" (click)="setCount(1)">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (adult()) {
+        <div class="adult-note">
+          <strong>18+ Adult mode is on.</strong>
+          <span>Adult prompts go to the shared AI Horde queue. Waits can be long. Minors are always blocked.</span>
+        </div>
+      }
+
+      <button type="button" class="generate-btn" [disabled]="!canGenerate()" (click)="generate()">
+        @if (generating()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Generating…
+        } @else if (cooldown() > 0) {
+          Wait {{ cooldown() }} s
+        } @else {
+          Generate image
+        }
+      </button>
+
+      @if (error()) {
+        <p class="message error" role="alert">{{ error() }}</p>
+      } @else if (notice()) {
+        <p class="message notice" aria-live="polite">{{ notice() }}</p>
+      }
+    </aside>
+
+    <section class="stage" aria-live="polite">
+      @if (generating()) {
+        <div class="loading-card">
+          <div class="loading-art" aria-hidden="true">
+            <span class="shimmer"></span>
+            <img src="assets/logo.svg" alt="" />
+          </div>
+          <div class="loading-text">
+            <strong>{{ statusText() || 'Working on it…' }}</strong>
+            <span>
+              @if (adult()) {
+                The free adult queue is shared with many users. Keep this page open.
+              } @else {
+                Real AI generation takes a few seconds.
+              }
+            </span>
+          </div>
+        </div>
+      }
+
+      @if (creations().length) {
+        <div class="gallery-head">
+          <h2>Your creations</h2>
+          <span>{{ creations().length }} {{ creations().length === 1 ? 'image' : 'images' }} this session</span>
+        </div>
+        <div class="gallery">
+          @for (item of creations(); track item.id) {
+            <article class="card">
+              <button type="button" class="img-btn" (click)="openLightbox(item)" [attr.aria-label]="'Open ' + item.prompt">
+                <img [src]="item.url" [alt]="item.prompt" loading="lazy" />
+              </button>
+              @if (item.adult) {
+                <span class="badge-18">18+</span>
+              }
+              <div class="card-info">
+                <p class="card-prompt">{{ item.prompt }}</p>
+                <div class="card-meta">
+                  @if (sizeLabel(item); as size) {
+                    <span>{{ size }}</span>
+                  }
+                  <span>{{ item.model }}</span>
+                  @if (item.seed) {
+                    <span>seed {{ item.seed }}</span>
+                  }
+                </div>
+                <div class="card-actions">
+                  <button type="button" (click)="download(item)">Download</button>
+                  <button type="button" (click)="copyPrompt(item)">
+                    {{ copiedId() === item.id ? 'Copied' : 'Copy prompt' }}
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else if (!generating()) {
+        <div class="hero">
+          <img class="hero-logo" src="assets/logo.svg" alt="" />
+          <h1>Type it. See it.</h1>
+          <p>
+            Real AI image generation, right in your browser. Pick a style, choose a size, and get a
+            high-resolution picture in seconds.
+          </p>
+          <div class="ideas">
+            <span class="ideas-title">Try one of these</span>
+            @for (idea of ideas; track idea) {
+              <button type="button" (click)="useIdea(idea)">{{ idea }}</button>
+            }
+          </div>
+        </div>
+      }
+    </section>
   </main>
+
+  @if (showAgeGate()) {
+    <div class="modal-backdrop" (click)="cancelAdult()">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="age-title" (click)="$event.stopPropagation()">
+        <span class="modal-badge">18+</span>
+        <h2 id="age-title">Adults only</h2>
+        <p>Adult mode can create mature images. You must be 18 or older to use it.</p>
+        <ul>
+          <li>No content with minors. This is always blocked.</li>
+          <li>No real people without their consent.</li>
+          <li>No illegal content.</li>
+        </ul>
+        <p class="modal-small">The adult queue is free and shared. Waits can be long.</p>
+        <div class="modal-actions">
+          <button type="button" class="ghost" (click)="cancelAdult()">Cancel</button>
+          <button type="button" class="primary" (click)="confirmAdult()">I am 18 or older</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (lightbox(); as item) {
+    <div class="modal-backdrop lightbox" (click)="closeLightbox()">
+      <div class="lightbox-body" (click)="$event.stopPropagation()">
+        <img [src]="item.url" [alt]="item.prompt" />
+        <div class="lightbox-bar">
+          <p>{{ item.prompt }}</p>
+          <div class="lightbox-actions">
+            <button type="button" (click)="download(item)">Download</button>
+            <button type="button" (click)="reusePrompt(item)">Reuse prompt</button>
+            <button type="button" (click)="closeLightbox()">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
 </div>

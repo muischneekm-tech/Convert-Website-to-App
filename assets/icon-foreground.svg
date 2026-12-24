@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g fill="#ffffff" transform="translate(512 512) scale(0.62) translate(-465 -500)">
+    <path d="M455 225 Q493 495 730 555 Q493 615 455 885 Q417 615 180 555 Q417 495 455 225 Z"/>
+    <path d="M768 295 Q783 372 852 398 Q783 425 768 502 Q753 425 684 398 Q753 372 768 295 Z" opacity="0.92"/>
+    <path d="M785 610 Q796 660 842 676 Q796 692 785 742 Q774 692 728 676 Q774 660 785 610 Z" opacity="0.85"/>
+  </g>
+</svg>

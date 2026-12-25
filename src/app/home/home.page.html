@@ -1,1 +1,7 @@
-<iframe src="https://easychat-me.base44.app/" frameborder="0"></iframe>
+@if (embedded) {
+  <main class="launch">
+    <h1>Valours</h1>
+    <p>This app opens the Valours page. The page cannot load inside an embedded preview.</p>
+    <a [href]="valoursUrl" target="_blank" rel="noopener noreferrer">Open Valours</a>
+  </main>
+}
